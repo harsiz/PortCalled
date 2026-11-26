@@ -344,11 +344,11 @@ bets.get('/bets/:id', async (c) => {
     (o, i) =>
       html`<div class="pc-out d-flex align-items-center gap-3 py-3">
         <span class="pc-sw pc-c${i % 8}"></span>
-        <div class="flex-grow-1 fw-semibold">
+        <div class="flex-grow-1 fw-semibold min-w-0 pc-wrap">
           ${o.label}${bet.winner === o.id ? html` <span class="pc-chip pc-live ms-1">Winner</span>` : ''}
         </div>
         <div class="pc-chance">${pct(p[i])}</div>
-        ${open ? html`<button type="button" class="btn btn-yes btn-sm" data-pick="${o.id}">Bet</button>` : ''}
+        ${open ? html`<button type="button" class="btn btn-yes btn-sm text-nowrap" data-pick="${o.id}">Predict Points Here</button>` : ''}
       </div>`,
   )
 

@@ -392,3 +392,21 @@ a:hover {
 .pc-legal li {
   margin-bottom: 0.4rem;
 }
+@media (max-width: 575.98px) {
+  .pc-out {
+    gap: 0.6rem !important;
+  }
+  .pc-chance {
+    min-width: 0;
+    font-size: 1.1rem;
+  }
+  .pc-out {
+    flex-wrap: wrap;
+  }
+  .pc-out .btn {
+    flex-basis: 100%;
+  }
+}
+.pc-wrap {
+  overflow-wrap: break-word;
+}
