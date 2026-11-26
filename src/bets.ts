@@ -2,7 +2,7 @@
 import { Hono } from 'hono'
 import type { Context } from 'hono'
 import type { App } from './types'
-import { page, html, errorPage, csrfField, fmt, ago, type Html } from './views'
+import { page, html, errorPage, csrfField, fmt, ago, avatar, type Html } from './views'
 import { sharesFor, sellValue, prices, pct } from './amm'
 import { int, limited, day } from './util'
 import { commentList } from './comments'
@@ -676,4 +676,43 @@ bets.get('/me', async (c) => {
       </div>
     </div>`
   return c.html(page(c, 'My bets', body))
+})
+
+bets.get('/leaderboard', async (c) => {
+  const u = c.get('user')
+  const db = c.env.DB
+  const { results } = await db
+    .prepare('SELECT id, username, points FROM users WHERE banned = 0 ORDER BY points DESC, id ASC LIMIT 100')
+    .all<{ id: number; username: string; points: number }>()
+  let me: Html | string = ''
+  if (u && !u.banned && !results.some((r) => r.id === u.id)) {
+    const r = await db
+      .prepare(
+        'SELECT COUNT(*) + 1 AS rank FROM users WHERE banned = 0 AND (points > ?1 OR (points = ?1 AND id < ?2))',
+      )
+      .bind(u.points, u.id)
+      .first<{ rank: number }>()
+    me = html`<div class="pc-card p-3 mb-3 d-flex justify-content-between">
+      <span>You're #${fmt(r?.rank || 0)}</span><span class="fw-semibold">${fmt(u.points)} pts</span>
+    </div>`
+  }
+  const body = html`<h1 class="h4 mb-3">Leaderboard</h1>
+    ${me}
+    <div class="pc-card">
+      ${
+        results.length
+          ? results.map(
+              (r, i) =>
+                html`<div
+                  class="d-flex align-items-center gap-3 px-3 py-2 pc-lb${u?.id === r.id ? ' pc-lb-me' : ''}"
+                >
+                  <span class="pc-rank">${i + 1}</span>${avatar(r.username)}
+                  <span class="flex-grow-1 fw-semibold text-truncate">${r.username}</span>
+                  <span class="fw-semibold">${fmt(r.points)}</span>
+                </div>`,
+            )
+          : html`<p class="p-3 pc-muted mb-0">Nobody here yet.</p>`
+      }
+    </div>`
+  return c.html(page(c, 'Leaderboard', body, { desc: 'Who has the most points on Port Called.' }))
 })

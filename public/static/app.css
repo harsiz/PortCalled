@@ -364,3 +364,15 @@ a:hover {
   --bs-btn-color: var(--bs-primary);
   background: rgba(255, 111, 145, 0.12);
 }
+.pc-lb + .pc-lb {
+  border-top: 1px solid var(--bs-border-color);
+}
+.pc-lb-me {
+  background: rgba(255, 111, 145, 0.08);
+}
+.pc-rank {
+  width: 2rem;
+  color: var(--bs-secondary-color);
+  font-weight: 600;
+  text-align: right;
+}
