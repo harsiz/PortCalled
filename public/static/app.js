@@ -63,4 +63,30 @@
     }
     setInterval(tick, 15000)
   }
+
+  document.querySelectorAll('[data-like]').forEach((btn) =>
+    btn.addEventListener('click', async (e) => {
+      e.preventDefault()
+      btn.disabled = true
+      try {
+        const res = await fetch(`/comments/${btn.dataset.like}/like`, {
+          method: 'POST',
+          headers: { 'x-csrf': window.pc.csrf },
+        })
+        if (res.ok) {
+          const j = await res.json()
+          btn.querySelector('span').textContent = j.likes
+          btn.classList.toggle('pc-liked', j.liked)
+          btn.setAttribute('aria-pressed', String(j.liked))
+        }
+      } finally {
+        btn.disabled = false
+      }
+    }),
+  )
+
+  const ta = document.querySelector('#cform textarea')
+  const cnt = document.getElementById('ccount')
+  if (ta && cnt)
+    ta.addEventListener('input', () => (cnt.textContent = `${[...ta.value].length}/${ta.maxLength}`))
 })()

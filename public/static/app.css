@@ -351,3 +351,16 @@ a:hover {
   height: 120px;
   display: block;
 }
+.pc-comment + .pc-comment {
+  border-top: 1px solid var(--bs-border-color);
+}
+.pc-body {
+  overflow-wrap: anywhere;
+}
+.min-w-0 {
+  min-width: 0;
+}
+.pc-liked {
+  --bs-btn-color: var(--bs-primary);
+  background: rgba(255, 111, 145, 0.12);
+}

@@ -5,6 +5,7 @@ import type { App } from './types'
 import { page, html, errorPage, csrfField, fmt, ago, type Html } from './views'
 import { sharesFor, sellValue, prices, pct } from './amm'
 import { int, limited, day } from './util'
+import { commentList } from './comments'
 
 type Ctx = Context<App>
 
@@ -440,7 +441,7 @@ bets.get('/bets/:id', async (c) => {
               </div>`
             : ''
         }
-        <div id="comments"></div>
+        ${await commentList(c, bet.id)}
       </div>
       <div class="col-lg-4">
         <div class="pc-sticky">
@@ -456,7 +457,12 @@ bets.get('/bets/:id', async (c) => {
         </div>
       </div>
     </div>`
-  return c.html(page(c, bet.title, body, { desc: `${bet.title} Bet fake points on it at Port Called.` }))
+  return c.html(
+    page(c, bet.title, body, {
+      desc: `${bet.title} Bet fake points on it at Port Called.`,
+      turnstile: !!user,
+    }),
+  )
 })
 
 bets.post('/bets/:id/buy', async (c) => {

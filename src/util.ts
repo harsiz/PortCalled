@@ -58,3 +58,14 @@ export function int(v: unknown, min: number, max: number): number | null {
   const n = Number(s)
   return n < min || n > max ? null : n
 }
+
+export async function turnstileOk(secret: string, tok: unknown, remoteip: string) {
+  if (typeof tok !== 'string' || !tok || tok.length > 2048) return false
+  const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+    method: 'POST',
+    body: new URLSearchParams({ secret, response: tok, remoteip }),
+  })
+  if (!res.ok) return false
+  const j = (await res.json()) as { success?: boolean }
+  return j.success === true
+}

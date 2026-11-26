@@ -5,7 +5,7 @@ import { getCookie, setCookie, deleteCookie } from 'hono/cookie'
 import type { App, User } from './types'
 import { page, html, errorPage } from './views'
 import { token, sha256, hmac, ip, limited, day, randInt } from './util'
-import { cleanName } from './text'
+import { cleanName, badWord } from './text'
 
 type Ctx = Context<App>
 type Profile = { id: string; name: string; createdAt: number }
@@ -131,7 +131,7 @@ export async function loginWith(c: Ctx, p: Provider, prof: Profile): Promise<Log
     return { err: 'Too many new accounts from this network today. Try again tomorrow.' }
 
   for (let tries = 0; tries < 3; tries++) {
-    const name = await pickName(db, cleanName(prof.name))
+    const name = await pickName(db, badWord(prof.name) ? 'player' : cleanName(prof.name))
     try {
       const u = await db
         .prepare(
