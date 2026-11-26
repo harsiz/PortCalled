@@ -42,6 +42,10 @@ const msgs: Record<string, [string, string]> = {
   word: ['success', 'Word list updated.'],
   badword: ['danger', 'Words need at least 2 letters (a-z), max 40 chars.'],
   gcreated: ['success', 'Giveaway created.'],
+  ginvalid: [
+    'danger',
+    'Check the form: title 3 to 100 chars, prize 1 to 1,000,000, 1 to 500 winners, a future end date.',
+  ],
   drawn: ['success', 'Winners drawn and paid.'],
 }
 

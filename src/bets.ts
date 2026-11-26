@@ -45,6 +45,8 @@ const msgs: Record<string, [string, string]> = {
   badword: ['danger', 'Your comment has a word we do not allow. Keep it clean.'],
   empty: ['warning', 'Comment is empty or too long (500 characters max).'],
   entered: ['success', "You're in. Winners get picked when the giveaway ends."],
+  gclosed: ['warning', 'That giveaway is closed, or you already entered.'],
+  young: ['warning', 'Your account needs to be at least a day old to enter giveaways.'],
 }
 
 export function flash(c: Ctx) {
