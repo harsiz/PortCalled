@@ -189,7 +189,9 @@ export async function session(c: Ctx, next: Next) {
 export async function csrf(c: Ctx, next: Next) {
   if (c.req.method === 'GET' || c.req.method === 'HEAD') return next()
   const origin = c.req.header('origin')
-  if (origin && origin !== c.env.SITE_URL) return errorPage(c, 403, 'Bad origin.')
+  // wrangler dev rewrites Origin to the route host, so the request's own origin counts too. same thing in prod
+  if (origin && origin !== c.env.SITE_URL && origin !== new URL(c.req.url).origin)
+    return errorPage(c, 403, 'Bad origin.')
   if (!c.get('user')) return errorPage(c, 403, 'You need to sign in first.')
   let sent = c.req.header('x-csrf') || ''
   if (!sent) {

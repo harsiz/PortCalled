@@ -2,6 +2,7 @@ import { Hono } from 'hono'
 import type { App } from './types'
 import { page, html, errorPage } from './views'
 import { auth, session, csrf, loginPage } from './auth'
+import { bets, betList } from './bets'
 
 const app = new Hono<App>()
 
@@ -35,18 +36,15 @@ app.use('*', csrf)
 app.route('/auth', auth)
 app.get('/login', loginPage)
 
-app.get('/', (c) => {
-  return c.html(
-    page(
-      c,
-      'Bets',
-      html`<div class="pc-hero mb-4">
-        <h1 class="h3 mb-1">Port Called</h1>
-        <p class="mb-0">Bet fake points on the GTA VI PC port scene.</p>
-      </div>`,
-    ),
-  )
+app.get('/', async (c) => {
+  const body = html`<div class="pc-hero mb-4">
+      <h1 class="h3 mb-1">Port Called</h1>
+      <p class="mb-0">Bet fake points on the GTA VI PC port scene. No real money, ever.</p>
+    </div>
+    ${await betList(c)}`
+  return c.html(page(c, 'Bets', body))
 })
+app.route('/', bets)
 
 app.notFound((c) => errorPage(c, 404, "That page doesn't exist."))
 app.onError((err, c) => {
