@@ -16,6 +16,7 @@ export type Env = {
   TURNSTILE_SECRET: string
   SESSION_SECRET: string
   ADMIN_IDS: string
+  NO_CACHE?: string
 }
 
 export type User = {

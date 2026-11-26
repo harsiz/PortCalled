@@ -1,7 +1,8 @@
 import { Hono } from 'hono'
 import type { App } from './types'
 import { page, html, errorPage } from './views'
-import { auth, session, csrf, loginPage } from './auth'
+import { getCookie } from 'hono/cookie'
+import { auth, session, csrf, loginPage, sessCookie } from './auth'
 import { bets, betList } from './bets'
 import { comments } from './comments'
 import { admin } from './admin'
@@ -33,6 +34,26 @@ app.use('*', async (c, next) => {
   h.set('Referrer-Policy', 'strict-origin-when-cross-origin')
   h.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), interest-cohort=()')
   h.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains')
+})
+
+// logged out visitors get public pages from the edge cache for 30s. most traffic is logged out so this
+// keeps d1 reads way down. anything with a session cookie skips it completely
+const cacheable = /^\/(|tracker|leaderboard|giveaways|bets\/\d+|tos|privacy-policy)$/
+app.use('*', async (c, next) => {
+  const url = new URL(c.req.url)
+  if (c.req.method !== 'GET' || c.env.NO_CACHE || getCookie(c, sessCookie) || !cacheable.test(url.pathname))
+    return next()
+  const key = new Request(url.toString())
+  const hit = await caches.default.match(key)
+  if (hit) {
+    c.res = new Response(hit.body, hit)
+    return
+  }
+  await next()
+  if (c.res.status !== 200 || c.res.headers.has('set-cookie')) return
+  const copy = new Response(c.res.clone().body, c.res)
+  copy.headers.set('Cache-Control', 'public, s-maxage=30')
+  c.executionCtx.waitUntil(caches.default.put(key, copy))
 })
 
 app.use('*', session)
@@ -68,5 +89,12 @@ export default {
   fetch: app.fetch,
   async scheduled(_ev, env, ctx) {
     ctx.waitUntil(refreshTracker(env))
+    const t = Date.now()
+    ctx.waitUntil(
+      env.DB.batch([
+        env.DB.prepare('DELETE FROM sessions WHERE expiresAt < ?').bind(t),
+        env.DB.prepare('DELETE FROM signups WHERE day < ?').bind(Math.floor(t / 864e5) - 2),
+      ]),
+    )
   },
 } satisfies ExportedHandler<App['Bindings']>

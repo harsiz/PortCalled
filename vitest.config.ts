@@ -18,6 +18,7 @@ export default defineConfig(async () => {
             TURNSTILE_SECRET: '1x0000000000000000000000000000000AA',
             SESSION_SECRET: 'test-secret',
             ADMIN_IDS: 'github:1',
+            NO_CACHE: '1',
           },
         },
       }),

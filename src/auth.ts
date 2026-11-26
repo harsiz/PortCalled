@@ -12,7 +12,7 @@ type Ctx = Context<App>
 type Profile = { id: string; name: string; createdAt: number }
 type Provider = 'github' | 'discord'
 
-const sessCookie = '__Host-pc'
+export const sessCookie = '__Host-pc'
 const stateCookie = 'pc_state'
 const sessLen = 30 * day
 const maxSignupsPerIp = 3
