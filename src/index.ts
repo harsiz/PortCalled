@@ -45,7 +45,10 @@ app.use('*', async (c, next) => {
   const url = new URL(c.req.url)
   if (c.req.method !== 'GET' || c.env.NO_CACHE || getCookie(c, sessCookie) || !cacheable.test(url.pathname))
     return next()
-  const key = new Request(url.toString())
+  // key ignores junk query params, otherwise ?x=1, ?x=2... would each skip the cache and hit d1
+  const key = new Request(
+    url.origin + url.pathname + (url.searchParams.get('sort') === 'top' ? '?sort=top' : ''),
+  )
   const hit = await caches.default.match(key)
   if (hit) {
     c.res = new Response(hit.body, hit)
