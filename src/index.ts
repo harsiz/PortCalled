@@ -1,0 +1,53 @@
+import { Hono } from 'hono'
+import type { App } from './types'
+import { page, html, errorPage } from './views'
+
+const app = new Hono<App>()
+
+app.use('*', async (c, next) => {
+  c.set('user', null)
+  c.set('csrf', '')
+  await next()
+  const ga = c.env.GA_ID
+    ? {
+        s: ' https://www.googletagmanager.com',
+        x: ' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com',
+      }
+    : { s: '', x: '' }
+  const h = c.res.headers
+  h.set(
+    'Content-Security-Policy',
+    `default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://challenges.cloudflare.com${ga.s}; ` +
+      `style-src 'self' https://cdn.jsdelivr.net; font-src https://cdn.jsdelivr.net; img-src 'self' data:${ga.x}; ` +
+      `connect-src 'self'${ga.x}; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; ` +
+      `form-action 'self'; frame-ancestors 'none'`,
+  )
+  h.set('X-Content-Type-Options', 'nosniff')
+  h.set('X-Frame-Options', 'DENY')
+  h.set('Referrer-Policy', 'strict-origin-when-cross-origin')
+  h.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), interest-cohort=()')
+  h.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains')
+})
+
+app.get('/', (c) => {
+  return c.html(
+    page(
+      c,
+      'Bets',
+      html`<div class="pc-hero mb-4">
+        <h1 class="h3 mb-1">Port Called</h1>
+        <p class="mb-0">Bet fake points on the GTA VI PC port scene.</p>
+      </div>`,
+    ),
+  )
+})
+
+app.notFound((c) => errorPage(c, 404, "That page doesn't exist."))
+app.onError((err, c) => {
+  console.error(err)
+  return errorPage(c, 500, 'Something broke on our end. Try again in a bit.')
+})
+
+export default {
+  fetch: app.fetch,
+} satisfies ExportedHandler<App['Bindings']>

@@ -1,0 +1,26 @@
+{
+  "name": "portcalled",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:local": "wrangler d1 migrations apply portcalled --local",
+    "db:remote": "wrangler d1 migrations apply portcalled --remote",
+    "check": "tsc --noEmit",
+    "fmt": "prettier --write src test public/static/*.js public/static/*.css",
+    "fmt:check": "prettier --check src test public/static/*.js public/static/*.css",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "hono": "^4.13.23"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.9.2",
+    "@cloudflare/workers-types": "^5.20261125.1",
+    "prettier": "^3.10.1",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.0",
+    "wrangler": "^4.168.0"
+  }
+}
