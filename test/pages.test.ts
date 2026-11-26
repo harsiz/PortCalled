@@ -44,3 +44,14 @@ describe('legal pages', () => {
     expect(body).not.toContain('googletagmanager')
   })
 })
+
+describe('limits', () => {
+  it('rejects huge bodies before doing anything', async () => {
+    const res = await exports.default.fetch('https://port-called.xyz/claim', {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: 'x=' + 'a'.repeat(20000),
+    })
+    expect(res.status).toBe(400)
+  })
+})

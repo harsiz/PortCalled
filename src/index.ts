@@ -2,6 +2,7 @@ import { Hono } from 'hono'
 import type { App } from './types'
 import { page, html, errorPage } from './views'
 import { getCookie } from 'hono/cookie'
+import { bodyLimit } from 'hono/body-limit'
 import { auth, session, csrf, loginPage, sessCookie } from './auth'
 import { bets, betList } from './bets'
 import { comments } from './comments'
@@ -57,6 +58,11 @@ app.use('*', async (c, next) => {
   c.executionCtx.waitUntil(caches.default.put(key, copy))
 })
 
+// nothing on this site needs more than a few kb, comments are 500 chars
+app.use(
+  '*',
+  bodyLimit({ maxSize: 16 * 1024, onError: (c) => errorPage(c, 400, 'That request was too big.') }),
+)
 app.use('*', session)
 app.use('*', csrf)
 app.route('/auth', auth)
