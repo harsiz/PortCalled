@@ -1,0 +1,13 @@
+GITHUB_CLIENT_ID=
+GITHUB_CLIENT_SECRET=
+DISCORD_CLIENT_ID=
+DISCORD_CLIENT_SECRET=
+# cloudflare's always-pass test secret, swap for the real one in prod
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA
+# any long random string
+SESSION_SECRET=
+# who gets admin, provider:id comma separated, e.g. github:12345,discord:67890
+ADMIN_IDS=
+
+# wrangler dev rewrites the host to the custom domain, so point this at localhost locally
+SITE_URL=http://localhost:8787

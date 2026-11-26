@@ -1,6 +1,7 @@
 import { Hono } from 'hono'
 import type { App } from './types'
 import { page, html, errorPage } from './views'
+import { auth, session, csrf, loginPage } from './auth'
 
 const app = new Hono<App>()
 
@@ -28,6 +29,11 @@ app.use('*', async (c, next) => {
   h.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), interest-cohort=()')
   h.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains')
 })
+
+app.use('*', session)
+app.use('*', csrf)
+app.route('/auth', auth)
+app.get('/login', loginPage)
 
 app.get('/', (c) => {
   return c.html(
