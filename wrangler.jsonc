@@ -25,7 +25,8 @@
   ],
   // tracker refresh. source updates about every 3h so no point going faster
   "triggers": { "crons": ["20 */3 * * *"] },
-  "observability": { "enabled": true },
+  // only our own console.error lines get kept, no per request logs (no ips, no urls)
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } },
   "vars": {
     "SITE_URL": "https://port-called.xyz",
     "TURNSTILE_SITE_KEY": "1x00000000000000000000AA",

@@ -59,11 +59,12 @@ export function int(v: unknown, min: number, max: number): number | null {
   return n < min || n > max ? null : n
 }
 
-export async function turnstileOk(secret: string, tok: unknown, remoteip: string) {
+// no remoteip on purpose, its optional and we dont want to send ips anywhere we dont have to
+export async function turnstileOk(secret: string, tok: unknown) {
   if (typeof tok !== 'string' || !tok || tok.length > 2048) return false
   const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
     method: 'POST',
-    body: new URLSearchParams({ secret, response: tok, remoteip }),
+    body: new URLSearchParams({ secret, response: tok }),
   })
   if (!res.ok) return false
   const j = (await res.json()) as { success?: boolean }

@@ -386,3 +386,9 @@ a:hover {
 .pc-w-num {
   width: 7rem;
 }
+.pc-legal h2 {
+  margin-top: 1.5rem;
+}
+.pc-legal li {
+  margin-bottom: 0.4rem;
+}

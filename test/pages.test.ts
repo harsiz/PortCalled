@@ -27,3 +27,20 @@ describe('pages', () => {
     expect(await res.text()).toContain('That page doesn')
   })
 })
+
+describe('legal pages', () => {
+  it('tos has the disclaimer and says points are fake', async () => {
+    const res = await get('/tos')
+    expect(res.status).toBe(200)
+    const body = await res.text()
+    expect(body).toContain('Terms of Service')
+    expect(body).toContain('no cash value')
+    expect(body.split('This is a fan-made site pulling from another fan-made tracker.').length).toBe(3) // page + footer
+  })
+
+  it('privacy policy says no analytics when GA is off', async () => {
+    const body = await (await get('/privacy-policy')).text()
+    expect(body).toContain('No analytics or tracking scripts.')
+    expect(body).not.toContain('googletagmanager')
+  })
+})

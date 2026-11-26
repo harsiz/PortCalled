@@ -4,7 +4,7 @@ import type { Context } from 'hono'
 import type { App } from './types'
 import { html, csrfField, avatar, ago, errorPage } from './views'
 import { cleanComment, badWord, maxComment } from './text'
-import { int, limited, ip, turnstileOk } from './util'
+import { int, limited, turnstileOk } from './util'
 
 type Ctx = Context<App>
 type Row = {
@@ -127,7 +127,7 @@ comments.post('/bets/:id/comments', async (c) => {
   const res = cleanComment(f.body)
   if ('err' in res) return back(res.err)
   if (badWord(res.text, await extraWords(db))) return back('badword')
-  if (!(await turnstileOk(c.env.TURNSTILE_SECRET, f['cf-turnstile-response'], ip(c)))) return back('captcha')
+  if (!(await turnstileOk(c.env.TURNSTILE_SECRET, f['cf-turnstile-response']))) return back('captcha')
   if (!(await db.prepare('SELECT 1 FROM bets WHERE id = ?').bind(id).first()))
     return errorPage(c, 404, 'That bet does not exist.')
   const t = Date.now()

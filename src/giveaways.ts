@@ -5,7 +5,7 @@ import type { App } from './types'
 import { page, html, csrfField, fmt, ago, errorPage } from './views'
 import { flash } from './bets'
 import { shell, plain, utc } from './admin'
-import { int, limited, ip, turnstileOk, randInt, day } from './util'
+import { int, limited, turnstileOk, randInt, day } from './util'
 
 type Ctx = Context<App>
 type G = {
@@ -185,7 +185,7 @@ giveaways.post('/giveaways/:id/enter', async (c) => {
   if (Date.now() - u.createdAt < minAge) return back('young')
   if (await limited(c.env.RL_POINTS, 'u' + u.id)) return back('slow')
   const f = await c.req.parseBody()
-  if (!(await turnstileOk(c.env.TURNSTILE_SECRET, f['cf-turnstile-response'], ip(c)))) return back('captcha')
+  if (!(await turnstileOk(c.env.TURNSTILE_SECRET, f['cf-turnstile-response']))) return back('captcha')
   const t = Date.now()
   // insert only if its still open, PK stops double entries
   const r = await c.env.DB.prepare(
