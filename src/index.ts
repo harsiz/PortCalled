@@ -3,6 +3,7 @@ import type { App } from './types'
 import { page, html, errorPage } from './views'
 import { auth, session, csrf, loginPage } from './auth'
 import { bets, betList } from './bets'
+import { getBoard, boardCard, trackerPage, refreshTracker } from './tracker'
 
 const app = new Hono<App>()
 
@@ -41,10 +42,14 @@ app.get('/', async (c) => {
       <h1 class="h3 mb-1">Port Called</h1>
       <p class="mb-0">Bet fake points on the GTA VI PC port scene. No real money, ever.</p>
     </div>
-    ${await betList(c)}`
+    <div class="row g-4">
+      <div class="col-lg-8">${await betList(c)}</div>
+      <div class="col-lg-4">${boardCard(await getBoard(c))}</div>
+    </div>`
   return c.html(page(c, 'Bets', body))
 })
 app.route('/', bets)
+app.get('/tracker', trackerPage)
 
 app.notFound((c) => errorPage(c, 404, "That page doesn't exist."))
 app.onError((err, c) => {
@@ -54,4 +59,7 @@ app.onError((err, c) => {
 
 export default {
   fetch: app.fetch,
+  async scheduled(_ev, env, ctx) {
+    ctx.waitUntil(refreshTracker(env))
+  },
 } satisfies ExportedHandler<App['Bindings']>

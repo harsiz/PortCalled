@@ -14,7 +14,7 @@ const fontCss = 'https://cdn.jsdelivr.net/npm/@fontsource-variable/mona-sans@5.2
 const fontSri = 'sha384-5tqU5kepMXgiNlUIN9GcNdStjPIQuekGAD6Lzjb+tc0+jxo0i3q0nXN1kVGDpFNn'
 
 // bump this when app.css / app.js change, static files are cached for a week
-export const v = '3'
+export const v = '4'
 
 export const disclaimer =
   'This is a fan-made site pulling from another fan-made tracker. This is not affiliated with or endorsed by Rockstar Games, Take-Two, Microsoft or other partners. Grand Theft Auto and related marks belong exclusively to the owners. This site does NOT host, share links to or distribute any game files, keys or executables.'
@@ -64,6 +64,7 @@ export function page(c: Ctx, title: string, body: Html, opts: Opts = {}) {
             <div class="collapse navbar-collapse" id="nav">
               <ul class="navbar-nav me-auto">
                 <li class="nav-item"><a class="nav-link" href="/">Bets</a></li>
+                <li class="nav-item"><a class="nav-link" href="/tracker">Port board</a></li>
                 <li class="nav-item"><a class="nav-link" href="/leaderboard">Leaderboard</a></li>
                 <li class="nav-item"><a class="nav-link" href="/giveaways">Giveaways</a></li>
                 ${user?.isAdmin ? html`<li class="nav-item"><a class="nav-link" href="/admin">Admin</a></li>` : ''}

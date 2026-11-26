@@ -23,6 +23,8 @@
     { "name": "RL_POINTS", "namespace_id": "1003", "simple": { "limit": 3, "period": 60 } },
     { "name": "RL_COMMENT", "namespace_id": "1004", "simple": { "limit": 4, "period": 60 } }
   ],
+  // tracker refresh. source updates about every 3h so no point going faster
+  "triggers": { "crons": ["20 */3 * * *"] },
   "observability": { "enabled": true },
   "vars": {
     "SITE_URL": "https://port-called.xyz",
