@@ -89,4 +89,10 @@
   const cnt = document.getElementById('ccount')
   if (ta && cnt)
     ta.addEventListener('input', () => (cnt.textContent = `${[...ta.value].length}/${ta.maxLength}`))
+
+  document.querySelectorAll('form[data-confirm]').forEach((f) =>
+    f.addEventListener('submit', (e) => {
+      if (!confirm(f.dataset.confirm)) e.preventDefault()
+    }),
+  )
 })()

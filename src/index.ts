@@ -4,6 +4,7 @@ import { page, html, errorPage } from './views'
 import { auth, session, csrf, loginPage } from './auth'
 import { bets, betList } from './bets'
 import { comments } from './comments'
+import { admin } from './admin'
 import { getBoard, boardCard, trackerPage, refreshTracker } from './tracker'
 
 const app = new Hono<App>()
@@ -51,6 +52,7 @@ app.get('/', async (c) => {
 })
 app.route('/', bets)
 app.route('/', comments)
+app.route('/admin', admin)
 app.get('/tracker', trackerPage)
 
 app.notFound((c) => errorPage(c, 404, "That page doesn't exist."))

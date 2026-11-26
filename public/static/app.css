@@ -376,3 +376,13 @@ a:hover {
   font-weight: 600;
   text-align: right;
 }
+.pc-tabs {
+  --bs-nav-pills-link-active-bg: var(--bs-primary);
+  --bs-nav-pills-link-active-color: #1a0a10;
+  --bs-nav-link-color: var(--bs-body-color);
+  --bs-nav-link-hover-color: var(--bs-link-hover-color);
+  --bs-nav-pills-border-radius: 999px;
+}
+.pc-w-num {
+  width: 7rem;
+}
